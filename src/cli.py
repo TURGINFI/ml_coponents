@@ -108,11 +108,15 @@ def ingest_command(args):
     )
     
     # Initialize quality gates
-    registry = SourceRegistry.from_yaml(orchestrator.registry)
+    quality = orchestrator.registry.quality
     quality_gates = QualityGates(
-        min_extraction_quality=float(os.getenv("MIN_EXTRACTION_QUALITY", "0.7")),
-        max_boilerplate_ratio=float(os.getenv("MAX_BOILERPLATE_RATIO", "0.3")),
-        dedup_threshold=float(os.getenv("DEDUP_THRESHOLD", "0.95"))
+        min_extraction_quality=float(
+            os.getenv("MIN_EXTRACTION_QUALITY", quality.min_extraction_quality)
+        ),
+        max_boilerplate_ratio=float(
+            os.getenv("MAX_BOILERPLATE_RATIO", quality.max_boilerplate_ratio)
+        ),
+        dedup_threshold=float(os.getenv("DEDUP_THRESHOLD", quality.dedup_threshold))
     )
     
     results = []

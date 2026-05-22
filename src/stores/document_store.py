@@ -71,13 +71,8 @@ class DocumentRecord(BaseModel):
     usage_rights: str
     jurisdiction: str = "FI/EU"
     content_text: str  # Clean extracted text
-    sections: List[Section] = []
-    citations: List[Citation] = []
-    audience_tags: List[AudienceTag] = []
-    quality_flags: List[QualityFlag] = []
+    sections: List[Section] = Field(default_factory=list)
+    citations: List[Citation] = Field(default_factory=list)
+    audience_tags: List[AudienceTag] = Field(default_factory=list)
+    quality_flags: List[QualityFlag] = Field(default_factory=list)
     pii_risk: str = "low"  # Should be "low" for public corpora
-    
-    class Config:
-        json_encoders = {
-            datetime: lambda v: v.isoformat()
-        }

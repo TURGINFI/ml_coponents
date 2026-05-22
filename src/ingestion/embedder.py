@@ -3,7 +3,8 @@ Embedding Module
 Generates embeddings for chunks using sentence transformers.
 """
 
-from typing import List, Optional
+import hashlib
+from typing import List
 import numpy as np
 from loguru import logger
 
@@ -31,8 +32,11 @@ class Embedder:
             from sentence_transformers import SentenceTransformer
             self.model = SentenceTransformer(self.model_name)
             logger.info(f"Loaded embedding model: {self.model_name}")
-        except ImportError:
-            logger.warning("sentence-transformers not installed, using mock embeddings")
+        except Exception as exc:
+            logger.warning(
+                f"Could not load sentence-transformers model {self.model_name!r}: {exc}. "
+                "Using deterministic mock embeddings."
+            )
             self.model = None
     
     def embed_chunks(self, chunks: List[ChunkRecord]) -> List[ChunkRecord]:
@@ -66,7 +70,10 @@ class Embedder:
     
     def _mock_embedding(self, text: str) -> List[float]:
         """Generate mock embedding for testing."""
-        # Simple hash-based mock embedding (384 dimensions like MiniLM)
-        hash_val = abs(hash(text)) % (2**32)  # Ensure positive 32-bit value
-        np.random.seed(hash_val)
-        return np.random.randn(384).tolist()
+        # Simple hash-based mock embedding (384 dimensions like MiniLM).
+        # Python's built-in hash is randomized per process, so use SHA-256 for
+        # repeatable tests and persisted fixtures.
+        digest = hashlib.sha256(text.encode("utf-8")).digest()
+        seed = int.from_bytes(digest[:8], byteorder="big", signed=False)
+        rng = np.random.default_rng(seed)
+        return rng.standard_normal(384).tolist()

@@ -16,7 +16,7 @@ except ImportError:
     FAISS_AVAILABLE = False
     logger.warning("FAISS not installed. Install with: pip install faiss-cpu")
 
-from src.stores.vector_store import ChunkRecord, ChunkMetadata
+from src.stores.vector_store import ChunkRecord
 
 
 class FAISSVectorStore:
@@ -169,11 +169,17 @@ class FAISSVectorStore:
             return
         
         self._init_index()
+        self.id_map = {}
         
         embeddings = []
+        indexed_chunks = []
         for chunk in self.chunks:
             if chunk.embedding:
                 embeddings.append(chunk.embedding)
+                self.id_map[chunk.chunk_id] = len(indexed_chunks)
+                indexed_chunks.append(chunk)
+
+        self.chunks = indexed_chunks
         
         if embeddings:
             embeddings_array = np.array(embeddings).astype('float32')
@@ -193,7 +199,7 @@ class FAISSVectorStore:
         metadata_file = self.index_path / "chunks_metadata.json"
         chunks_data = []
         for chunk in self.chunks:
-            chunk_dict = chunk.dict()
+            chunk_dict = chunk.model_dump(mode="json")
             chunks_data.append(chunk_dict)
         
         with open(metadata_file, 'w', encoding='utf-8') as f:

@@ -3,14 +3,13 @@ Ingestion Orchestrator Module
 Coordinates the full ingestion pipeline: fetch → extract → normalize → clean → scan → chunk → embed → index
 """
 
-from typing import List, Optional
+from typing import Optional
 from pathlib import Path
 from loguru import logger
 from datetime import datetime
 
 from src.registry.source_registry import SourceRegistry
 from src.stores.document_store import DocumentRecord
-from src.stores.vector_store import ChunkRecord
 from src.parsers.html_parser import HTMLParser
 from src.parsers.pdf_parser import PDFParser
 from src.parsers.thl_api_adapter import THLAPIAdapter
@@ -18,7 +17,6 @@ from src.parsers.spreadsheet_parser import SpreadsheetParser
 from src.ingestion.chunker import Chunker
 from src.ingestion.embedder import Embedder
 from src.utils.pii_scanner import PIIScanner
-from src.utils.hashing import generate_stable_hash
 
 
 class IngestionOrchestrator:
@@ -74,7 +72,6 @@ class IngestionOrchestrator:
         
         # Auto-detect source_org from path if not provided
         if source_org is None:
-            path_parts = file_path.parts
             if 'kaypahoito' in str(file_path).lower():
                 source_org = 'kaypa_hoito'
             elif 'thl' in str(file_path).lower():
@@ -271,16 +268,9 @@ class IngestionOrchestrator:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         
         import json
-        from datetime import datetime
-        
-        # Convert to serializable format
         docs_data = []
         for doc in self.document_store:
-            doc_dict = doc.dict()
-            # Convert datetime objects to strings
-            for key, value in doc_dict.items():
-                if isinstance(value, datetime):
-                    doc_dict[key] = value.isoformat()
+            doc_dict = doc.model_dump(mode="json")
             docs_data.append(doc_dict)
         
         with open(output_path, 'w', encoding='utf-8') as f:
@@ -300,7 +290,7 @@ class IngestionOrchestrator:
         
         chunks_data = []
         for chunk in self.vector_store:
-            chunk_dict = chunk.dict()
+            chunk_dict = chunk.model_dump(mode="json")
             chunks_data.append(chunk_dict)
         
         with open(output_path, 'w', encoding='utf-8') as f:

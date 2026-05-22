@@ -3,7 +3,7 @@ Chunking Module
 Implements chunking strategy for RAG: guideline headings first, then size-based with overlap.
 """
 
-from typing import List, Dict
+from typing import List
 from loguru import logger
 
 from src.stores.document_store import DocumentRecord, Section
@@ -25,6 +25,13 @@ class Chunker:
             chunk_size: Maximum characters per chunk
             chunk_overlap: Overlap between consecutive chunks
         """
+        if chunk_size <= 0:
+            raise ValueError("chunk_size must be greater than zero")
+        if chunk_overlap < 0:
+            raise ValueError("chunk_overlap cannot be negative")
+        if chunk_overlap >= chunk_size:
+            raise ValueError("chunk_overlap must be smaller than chunk_size")
+
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
     
@@ -126,8 +133,8 @@ class Chunker:
                     end = sentence_end + 1
             
             chunks.append(text[start:end].strip())
-            start = end - self.chunk_overlap  # Apply overlap
-        
+            start = end
+
         return chunks
     
     def _apply_overlap(self, chunks: List[ChunkRecord]) -> List[ChunkRecord]:
