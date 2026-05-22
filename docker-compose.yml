@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  medical-assistant:
+    build: .
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+      - ./.env:/app/.env
+    environment:
+      - DATA_DIR=/app/data
+      - SOURCE_REGISTRY_PATH=/app/config/source_registry.yaml
+    command: medical-assistant drop
+    restart: unless-stopped
+
+  # Optional: Add a simple API server in the future
+  # api:
+  #   build: .
+  #   ports:
+  #     - "8000:8000"
+  #   volumes:
+  #     - ./data:/app/data
+  #   command: uvicorn src.api:app --host 0.0.0.0 --port 8000
+  #   depends_on:
+  #     - medical-assistant

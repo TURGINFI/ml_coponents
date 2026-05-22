@@ -1,0 +1,72 @@
+# Source Registry for Medical Assistant MVP
+# Defines approved sources, license rules, refresh schedules, and allowed formats
+
+sources:
+  # THL Open Data (Tier 1 - Official Open Data)
+  - source_id: thl_open_data
+    name: "THL Open Data"
+    tier: 1
+    retrieval_method: api
+    base_url: "https://data.thl.fi/api/3/action"
+    allowed_content_types:
+      - datasets
+      - statistics
+    license: "CC BY 4.0"
+    attribution: "Source: Finnish Institute for Health and Welfare (THL)"
+    refresh_schedule: "weekly"
+    robots_allowed: true
+    description: "Official Finnish public health datasets"
+    
+  # Avoindata.fi (Tier 2 - Discovery/Metadata)
+  - source_id: avoindata_fi
+    name: "Avoindata.fi National Open Data Catalogue"
+    tier: 2
+    retrieval_method: catalog
+    base_url: "https://www.avoindata.fi/api/3/action"
+    allowed_content_types:
+      - metadata
+      - dataset_links
+    license: "varies_by_source"
+    attribution: "Source: Avoindata.fi"
+    refresh_schedule: "monthly"
+    robots_allowed: true
+    description: "Finland's national open data catalogue for discovery"
+    
+  # Käypä hoito Guidelines (Tier 1 - Official Guidelines)
+  - source_id: kaypa_hoito
+    name: "Käypä hoito (Current Care Guidelines)"
+    tier: 1
+    retrieval_method: web
+    base_url: "https://www.kaypahoito.fi"
+    allowed_content_types:
+      - guideline_pages
+      - html_content
+    license: "CC BY-NC-SA 4.0"
+    attribution: "Source: Duodecim Current Care Guidelines"
+    refresh_schedule: "monthly"
+    robots_allowed: true
+    description: "Evidence-based national clinical practice guidelines" 
+    languages:
+      - fi
+      - sv
+      - en
+
+# Policy settings
+policy:
+  allowed_jurisdictions:
+    - FI
+    - EU
+  data_minimization: true
+  pii_scan_required: true
+  audit_logging: true
+  license_compliance_required: true
+  purpose_boundary: "informational_and_retrieval_only"
+  not_diagnostic: true
+  escalation_to_professional: true
+
+# Quality thresholds
+quality:
+  min_extraction_quality: 0.7
+  max_boilerplate_ratio: 0.3
+  dedup_threshold: 0.95
+  pii_risk_threshold: 0.5
